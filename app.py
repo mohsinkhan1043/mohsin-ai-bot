@@ -53,13 +53,18 @@ _mode_labels: list[dict[str, str]] = []
 def _refresh_env():
     global _cached_env_mtime, _cached_env_vars
     env_path = BASE_DIR / ".env"
-    if not env_path.exists():
-        _cached_env_vars = {}
-        return
-    mtime = env_path.stat().st_mtime
-    if mtime != _cached_env_mtime:
-        load_dotenv(env_path, override=True)
-        _cached_env_mtime = mtime
+    if env_path.exists():
+        mtime = env_path.stat().st_mtime
+        if mtime != _cached_env_mtime:
+            load_dotenv(env_path, override=True)
+            _cached_env_mtime = mtime
+            _cached_env_vars = {
+                "GEMINI_API_KEY": (os.getenv("GEMINI_API_KEY") or "").strip(),
+                "GEMINI_MODEL": (os.getenv("GEMINI_MODEL") or "").strip(),
+                "SYSTEM_PROMPT": (os.getenv("SYSTEM_PROMPT") or "").strip(),
+            }
+    else:
+        # Cloud hosting (Render / Docker / HF Spaces): read directly from OS env vars
         _cached_env_vars = {
             "GEMINI_API_KEY": (os.getenv("GEMINI_API_KEY") or "").strip(),
             "GEMINI_MODEL": (os.getenv("GEMINI_MODEL") or "").strip(),
