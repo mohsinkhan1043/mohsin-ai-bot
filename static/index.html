@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-font="medium">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mohsin Ai Bot</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0c0f16;
+      --bg-glow-1: rgba(14, 165, 233, 0.08);
+      --bg-glow-2: rgba(34, 197, 94, 0.06);
+      --app-bg: rgba(12, 15, 22, 0.72);
+      --surface: #141923;
+      --surface-2: #1c2230;
+      --surface-hover: #242c3e;
+      --border: #283145;
+      --border-hover: #394661;
+      --text: #f0f4fa;
+      --muted: #93a0b8;
+      --accent: #0ea5e9;
+      --user-bubble: linear-gradient(135deg, #0284c7, #2563eb);
+      --bot-bubble: #171d29;
+      --code-bg: #0b0e14;
+      --inline-code-bg: rgba(255, 255, 255, 0.08);
+      --modal-backdrop: rgba(4, 7, 12, 0.72);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --radius: 16px;
+    }
+
+    [data-theme="midnight"] {
+      --bg: #05060a;
+      --bg-glow-1: rgba(99, 102, 241, 0.10);
+      --bg-glow-2: rgba(16, 185, 129, 0.06);
+      --app-bg: rgba(5, 6, 10, 0.85);
+      --surface: #0b0e15;
+      --surface-2: #121722;
+      --surface-hover: #1a2130;
+      --border: #1e2636;
+      --border-hover: #2e3b55;
+      --text: #eef2ff;
+      --muted: #8492ac;
+      --accent: #6366f1;
+      --user-bubble: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      --bot-bubble: #0f131c;
+      --code-bg: #05070b;
+      --inline-code-bg: rgba(255, 255, 255, 0.09);
+      --modal-backdrop: rgba(0, 0, 0, 0.82);
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f6fb;
+      --bg-glow-1: rgba(14, 165, 233, 0.10);
+      --bg-glow-2: rgba(16, 185, 129, 0.08);
+      --app-bg: rgba(255, 255, 255, 0.92);
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: #dce3ee;
+      --border-hover: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --user-bubble: linear-gradient(135deg, #0284c7, #2563eb);
+      --bot-bubble: #f8fafc;
+      --code-bg: #0f172a;
+      --inline-code-bg: rgba(15, 23, 42, 0.08);
+      --modal-backdrop: rgba(15, 23, 42, 0.45);
+    }
+
+    [data-font="small"] { --chat-size: 13.5px; }
+    [data-font="medium"] { --chat-size: 14.5px; }
+    [data-font="large"] { --chat-size: 16px; }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background:
+        radial-gradient(circle at top right, var(--bg-glow-1), transparent 40%),
+        radial-gradient(circle at bottom left, var(--bg-glow-2), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 940px;
+      margin: 0 auto;
+      background: var(--app-bg);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      color: var(--accent);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok {
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+    .dot.warn { background: var(--warn); }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select, button {
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    select:hover, button:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .banner {
+      display: none;
+      margin: 12px 18px 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 13px;
+      line-height: 1.5;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    [data-theme="light"] .banner { color: #92400e; }
+    .banner.show { display: flex; }
+
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 540px;
+      padding: 24px 12px;
+    }
+
+    .hero-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      margin: 0 auto 16px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 26px;
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(14, 165, 233, 0.3);
+    }
+
+    .empty-state h2 {
+      font-size: 24px;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    .empty-state p {
+      color: var(--muted);
+      margin: 0 0 22px;
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .msg-row.user { align-items: flex-end; }
+    .msg-row.model { align-items: flex-start; }
+
+    .bubble {
+      max-width: 82%;
+      padding: 12px 15px;
+      border-radius: var(--radius);
+      font-size: var(--chat-size);
+      line-height: 1.58;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .msg-row.user .bubble {
+      background: var(--user-bubble);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+      white-space: pre-wrap;
+    }
+
+    .msg-row.model .bubble {
+      background: var(--bot-bubble);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+    }
+
+    .msg-row.error .bubble {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
+    [data-theme="light"] .msg-row.error .bubble { color: #b91c1c; }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .copy-btn {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    .bubble p { margin: 0 0 8px; }
+    .bubble p:last-child { margin-bottom: 0; }
+
+    .bubble pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      margin: 8px 0;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .bubble code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    .bubble :not(pre) > code {
+      background: var(--inline-code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .typing {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    .typing span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    footer {
+      padding: 14px 18px 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .composer {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px 8px 14px;
+    }
+
+    .composer:focus-within {
+      border-color: var(--accent);
+    }
+
+    #input {
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: var(--chat-size);
+      line-height: 1.45;
+      max-height: 160px;
+      resize: none;
+      padding: 5px 0;
+    }
+
+    #sendBtn {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      border-color: transparent;
+      color: #fff;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    #sendBtn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 7px;
+      text-align: center;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .icon-close {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .setting-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .setting-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .setting-label strong {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .setting-label span {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .setting-row input[type="text"],
+    .setting-row select {
+      width: 170px;
+      max-width: 52%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      padding: 7px 10px;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .setting-row input[type="text"]:focus,
+    .setting-row select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: var(--border-hover);
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.08);
+    }
+    [data-theme="light"] .btn-danger { color: #b91c1c; }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+
+    .about-card {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .about-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .about-info .avatar {
+      width: 34px;
+      height: 34px;
+      font-size: 15px;
+      border-radius: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      border-color: transparent;
+      color: #fff;
+      font-weight: 600;
+      padding: 8px 16px;
+    }
+
+    .toast {
+      font-size: 12px;
+      color: var(--ok);
+      min-height: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .bubble { max-width: 92%; }
+      header { padding: 12px; }
+      .chat-area { padding: 14px 12px; }
+      footer { padding: 10px 12px 14px; }
+      .setting-row input[type="text"],
+      .setting-row select { width: 145px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="avatar">M</div>
+        <div>
+          <div class="brand-row">
+            <div class="brand-title">Mohsin Ai Bot</div>
+            <span class="badge">by Mohsin</span>
+          </div>
+          <div class="status">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">Starting...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <select id="modeSelect" title="Select mode" aria-label="Select mode">
+          <option value="">Mohsin AI Turbo</option>
+        </select>
+        <button id="settingsBtn" type="button">Settings</button>
+        <button id="newChatBtn" type="button">New Chat</button>
+      </div>
+    </header>
+
+    <div class="banner" id="apiBanner">
+      <div id="apiBannerText">
+        API key missing hai. Project folder ki <code>.env</code> file mein apni key paste karke <strong>Recheck</strong> dabao.
+      </div>
+      <button id="recheckBtn" type="button">Recheck</button>
+    </div>
+
+    <main class="chat-area" id="chatArea"></main>
+
+    <footer>
+      <div class="composer">
+        <textarea
+          id="input"
+          rows="1"
+          placeholder="Mohsin Ai Bot se kuch bhi poochho..."
+        ></textarea>
+        <button id="sendBtn" type="button">Send</button>
+      </div>
+      <div class="hint" id="composerHint">&copy; Mohsin Ai Bot &bull; Built by Mohsin &bull; Enter to send, Shift+Enter for newline</div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="settingsTitle">Settings</h3>
+        <button type="button" class="icon-close" id="closeSettingsBtn" aria-label="Close settings">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-section">
+          <div class="section-title">General</div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Your Name</strong>
+              <span>Optional &mdash; personal greetings ke liye</span>
+            </div>
+            <input type="text" id="prefName" maxlength="50" placeholder="e.g. Mohsin" />
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Response Language</strong>
+              <span>Jawab kis language mein chahiye</span>
+            </div>
+            <select id="prefLang">
+              <option value="auto">Auto (Same)</option>
+              <option value="hinglish">Hinglish</option>
+              <option value="hindi">Hindi</option>
+              <option value="english">English</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Response Style</strong>
+              <span>Replies ka tone aur length</span>
+            </div>
+            <select id="prefStyle">
+              <option value="friendly">Friendly</option>
+              <option value="professional">Professional</option>
+              <option value="concise">Short &amp; Direct</option>
+              <option value="detailed">Detailed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-section">
+          <div class="section-title">Appearance</div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Theme</strong>
+              <span>App ka color style</span>
+            </div>
+            <select id="prefTheme">
+              <option value="dark">Dark</option>
+              <option value="midnight">Midnight</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Font Size</strong>
+              <span>Chat text ka size</span>
+            </div>
+            <select id="prefFont">
+              <option value="small">Small</option>
+              <option value="medium">Medium</option>
+              <option value="large">Large</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-section">
+          <div class="section-title">Chat Preferences</div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Enter to Send</strong>
+              <span>Off karne par Ctrl+Enter se send hoga</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="prefEnterSend" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Show Response Time</strong>
+              <span>Har reply par speed timer dikhao</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="prefShowTime" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-section">
+          <div class="section-title">Data &amp; Privacy</div>
+          <div class="btn-row">
+            <button type="button" id="exportChatBtn">Export Chat (.txt)</button>
+            <button type="button" id="clearChatBtn" class="btn-danger">Clear History</button>
+            <button type="button" id="resetSettingsBtn">Reset Settings</button>
+          </div>
+        </div>
+
+        <div class="setting-section">
+          <div class="section-title">About</div>
+          <div class="about-card">
+            <div class="about-info">
+              <div class="avatar">M</div>
+              <div class="setting-label">
+                <strong>Mohsin Ai Bot</strong>
+                <span>Created by Mohsin &bull; v1.0</span>
+              </div>
+            </div>
+            <span class="badge">Official</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="toast" id="settingsToast"></span>
+        <button type="button" class="btn-primary" id="doneSettingsBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "mohsin_ai_bot_history_v1";
+    const PREFS_KEY = "mohsin_ai_bot_prefs_v1";
+
+    const DEFAULT_PREFS = {
+      userName: "",
+      language: "auto",
+      style: "friendly",
+      theme: "dark",
+      fontSize: "medium",
+      enterToSend: true,
+      showTime: true,
+    };
+
+    const chatArea = document.getElementById("chatArea");
+    const input = document.getElementById("input");
+    const sendBtn = document.getElementById("sendBtn");
+    const newChatBtn = document.getElementById("newChatBtn");
+    const modeSelect = document.getElementById("modeSelect");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const apiBanner = document.getElementById("apiBanner");
+    const apiBannerText = document.getElementById("apiBannerText");
+    const recheckBtn = document.getElementById("recheckBtn");
+    const composerHint = document.getElementById("composerHint");
+
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsModal = document.getElementById("settingsModal");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const doneSettingsBtn = document.getElementById("doneSettingsBtn");
+    const settingsToast = document.getElementById("settingsToast");
+
+    const prefName = document.getElementById("prefName");
+    const prefLang = document.getElementById("prefLang");
+    const prefStyle = document.getElementById("prefStyle");
+    const prefTheme = document.getElementById("prefTheme");
+    const prefFont = document.getElementById("prefFont");
+    const prefEnterSend = document.getElementById("prefEnterSend");
+    const prefShowTime = document.getElementById("prefShowTime");
+
+    const exportChatBtn = document.getElementById("exportChatBtn");
+    const clearChatBtn = document.getElementById("clearChatBtn");
+    const resetSettingsBtn = document.getElementById("resetSettingsBtn");
+
+    let history = loadHistory();
+    let prefs = loadPrefs();
+    let isSending = false;
+    let clearConfirmArmed = false;
+
+    const STARTERS = [
+      "Tum kaun ho?",
+      "Mujhe Python beginner se sikhao",
+      "Ek funny Hinglish joke sunao",
+      "Mere liye daily study plan banao",
+    ];
+
+    function loadHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-40)));
+    }
+
+    function loadPrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+        return { ...DEFAULT_PREFS, ...(saved && typeof saved === "object" ? saved : {}) };
+      } catch {
+        return { ...DEFAULT_PREFS };
+      }
+    }
+
+    function savePrefs() {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      applyPrefs();
+    }
+
+    function applyPrefs() {
+      document.documentElement.setAttribute("data-theme", prefs.theme);
+      document.documentElement.setAttribute("data-font", prefs.fontSize);
+      composerHint.textContent = prefs.enterToSend
+        ? "© Mohsin Ai Bot • Built by Mohsin • Enter to send, Shift+Enter for newline"
+        : "© Mohsin Ai Bot • Built by Mohsin • Ctrl+Enter to send";
+      document.querySelectorAll(".msg-time").forEach((el) => {
+        el.style.display = prefs.showTime ? "" : "none";
+      });
+    }
+
+    function syncPrefsToForm() {
+      prefName.value = prefs.userName;
+      prefLang.value = prefs.language;
+      prefStyle.value = prefs.style;
+      prefTheme.value = prefs.theme;
+      prefFont.value = prefs.fontSize;
+      prefEnterSend.checked = Boolean(prefs.enterToSend);
+      prefShowTime.checked = Boolean(prefs.showTime);
+    }
+
+    function showToast(text) {
+      settingsToast.textContent = text;
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => { settingsToast.textContent = ""; }, 1800);
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatMarkdownLite(text) {
+      const parts = text.split(/```(?:[\w+-]*)\n?([\s\S]*?)```/g);
+      let html = "";
+      for (let i = 0; i < parts.length; i++) {
+        if (i % 2 === 1) {
+          html += `<pre><code>${escapeHtml(parts[i].replace(/\n$/, ""))}</code></pre>`;
+        } else {
+          let chunk = escapeHtml(parts[i]);
+          chunk = chunk.replace(/`([^`]+)`/g, "<code>$1</code>");
+          chunk = chunk.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+          const paragraphs = chunk.split(/\n{2,}/);
+          html += paragraphs
+            .filter((p) => p.trim() !== "")
+            .map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`)
+            .join("");
+        }
+      }
+      return html || `<p>${escapeHtml(text)}</p>`;
+    }
+
+    function renderMessages() {
+      chatArea.innerHTML = "";
+      if (history.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = `
+          <div class="hero-logo">M</div>
+          <h2>Namaste${prefs.userName ? " " + escapeHtml(prefs.userName) : ""}! Main Mohsin Ai Bot hoon</h2>
+          <p>Main Mohsin ka personal AI assistant hoon. Hinglish, Hindi, ya English mein kuch bhi poochho.</p>
+          <div class="chips" id="chips"></div>
+        `;
+        chatArea.appendChild(empty);
+        const chips = empty.querySelector("#chips");
+        for (const prompt of STARTERS) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.textContent = prompt;
+          btn.addEventListener("click", () => {
+            input.value = prompt;
+            sendMessage();
+          });
+          chips.appendChild(btn);
+        }
+        return;
+      }
+
+      for (const msg of history) {
+        appendMessageElement(msg.role, msg.text, false);
+      }
+      scrollToBottom();
+    }
+
+    function appendMessageElement(role, text, isError = false, elapsedSec = null) {
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}${isError ? " error" : ""}`;
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      if (role === "model" && !isError) {
+        bubble.innerHTML = text
+          ? formatMarkdownLite(text)
+          : '<div class="typing"><span></span><span></span><span></span></div>';
+      } else {
+        bubble.textContent = text;
+      }
+      row.appendChild(bubble);
+
+      let timeSpan = null;
+      if (role === "model" && !isError) {
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const label = document.createElement("span");
+        label.textContent = "Mohsin Ai Bot";
+        timeSpan = document.createElement("span");
+        timeSpan.className = "msg-time";
+        timeSpan.style.display = prefs.showTime ? "" : "none";
+        if (elapsedSec !== null) {
+          timeSpan.textContent = `• ${elapsedSec.toFixed(1)}s`;
+        }
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", async () => {
+          const latestText = row.dataset.rawText || text;
+          try {
+            await navigator.clipboard.writeText(latestText);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+          } catch {
+            copyBtn.textContent = "Failed";
+          }
+        });
+        meta.appendChild(label);
+        meta.appendChild(timeSpan);
+        meta.appendChild(copyBtn);
+        row.appendChild(meta);
+        row.dataset.rawText = text;
+      }
+
+      chatArea.appendChild(row);
+      scrollToBottom();
+      return { row, bubble, timeSpan };
+    }
+
+    function scrollToBottom() {
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    async function loadConfig() {
+      try {
+        const res = await fetch("/api/config");
+        const data = await res.json();
+        if (data.configured) {
+          statusDot.className = "dot ok";
+          statusText.textContent = "Online • Ready";
+          apiBanner.classList.remove("show");
+          const current = modeSelect.value;
+          modeSelect.innerHTML = "";
+          const modes = data.modes || [];
+          for (const m of modes) {
+            const opt = document.createElement("option");
+            opt.value = m.id;
+            opt.textContent = m.label;
+            modeSelect.appendChild(opt);
+          }
+          if (current && modes.some((m) => m.id === current)) {
+            modeSelect.value = current;
+          } else if (data.default_mode) {
+            modeSelect.value = data.default_mode;
+          }
+        } else {
+          statusDot.className = "dot warn";
+          statusText.textContent = "API Key Missing";
+          apiBanner.classList.add("show");
+          if (data.error) {
+            apiBannerText.textContent = data.error;
+          }
+        }
+      } catch {
+        statusDot.className = "dot warn";
+        statusText.textContent = "Offline";
+      }
+    }
+
+    async function sendMessage() {
+      const text = input.value.trim();
+      if (!text || isSending) return;
+
+      const empty = chatArea.querySelector(".empty-state");
+      if (empty) empty.remove();
+
+      const priorHistory = history.slice(-16);
+      history.push({ role: "user", text });
+      saveHistory();
+      appendMessageElement("user", text);
+
+      input.value = "";
+      autoResize();
+      isSending = true;
+      sendBtn.disabled = true;
+
+      const tStart = performance.now();
+      const { row, bubble, timeSpan } = appendMessageElement("model", "", false);
+      let fullReply = "";
+      let streamError = null;
+
+      try {
+        const res = await fetch("/api/chat/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            history: priorHistory,
+            mode: modeSelect.value,
+            user_name: prefs.userName,
+            language: prefs.language,
+            style: prefs.style,
+          }),
+        });
+
+        if (!res.ok || !res.body) {
+          let errMsg = "Kuch gadbad ho gayi.";
+          try {
+            const errData = await res.json();
+            errMsg = errData.detail || errMsg;
+          } catch {}
+          throw new Error(errMsg);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            let evt;
+            try {
+              evt = JSON.parse(line);
+            } catch {
+              continue;
+            }
+            if (evt.error) {
+              streamError = evt.error;
+              break;
+            }
+            if (evt.delta) {
+              fullReply += evt.delta;
+              row.dataset.rawText = fullReply;
+              bubble.innerHTML = formatMarkdownLite(fullReply);
+              scrollToBottom();
+            }
+          }
+          if (streamError) break;
+        }
+
+        if (streamError) {
+          throw new Error(streamError);
+        }
+
+        const finalText = fullReply.trim() || "Sorry, is message ke liye koi reply nahi mila.";
+        row.dataset.rawText = finalText;
+        bubble.innerHTML = formatMarkdownLite(finalText);
+        if (timeSpan) {
+          const elapsed = (performance.now() - tStart) / 1000;
+          timeSpan.textContent = `• ${elapsed.toFixed(1)}s`;
+          timeSpan.style.display = prefs.showTime ? "" : "none";
+        }
+        history.push({ role: "model", text: finalText });
+        saveHistory();
+      } catch (err) {
+        row.remove();
+        history.pop();
+        saveHistory();
+        const msg = err && err.message && err.message !== "Failed to fetch"
+          ? err.message
+          : "Server se connect nahi ho paya. Check karo server chal raha hai.";
+        appendMessageElement("model", msg, true);
+      } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+
+    function autoResize() {
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, 160) + "px";
+    }
+
+    function openSettings() {
+      syncPrefsToForm();
+      clearConfirmArmed = false;
+      clearChatBtn.textContent = "Clear History";
+      settingsModal.classList.add("show");
+    }
+
+    function closeSettings() {
+      settingsModal.classList.remove("show");
+      if (history.length === 0) renderMessages();
+    }
+
+    // Event bindings
+    input.addEventListener("input", autoResize);
+    input.addEventListener("keydown", (e) => {
+      if (prefs.enterToSend) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      } else {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          sendMessage();
+        }
+      }
+    });
+
+    sendBtn.addEventListener("click", sendMessage);
+    recheckBtn.addEventListener("click", loadConfig);
+
+    newChatBtn.addEventListener("click", () => {
+      history = [];
+      saveHistory();
+      renderMessages();
+      input.focus();
+    });
+
+    settingsBtn.addEventListener("click", openSettings);
+    closeSettingsBtn.addEventListener("click", closeSettings);
+    doneSettingsBtn.addEventListener("click", closeSettings);
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettings();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && settingsModal.classList.contains("show")) {
+        closeSettings();
+      }
+    });
+
+    // Live-save settings
+    prefName.addEventListener("input", () => {
+      prefs.userName = prefName.value.trim();
+      savePrefs();
+    });
+    prefLang.addEventListener("change", () => {
+      prefs.language = prefLang.value;
+      savePrefs();
+      showToast("Language saved");
+    });
+    prefStyle.addEventListener("change", () => {
+      prefs.style = prefStyle.value;
+      savePrefs();
+      showToast("Style saved");
+    });
+    prefTheme.addEventListener("change", () => {
+      prefs.theme = prefTheme.value;
+      savePrefs();
+      showToast("Theme updated");
+    });
+    prefFont.addEventListener("change", () => {
+      prefs.fontSize = prefFont.value;
+      savePrefs();
+      showToast("Font size updated");
+    });
+    prefEnterSend.addEventListener("change", () => {
+      prefs.enterToSend = prefEnterSend.checked;
+      savePrefs();
+      showToast("Saved");
+    });
+    prefShowTime.addEventListener("change", () => {
+      prefs.showTime = prefShowTime.checked;
+      savePrefs();
+      showToast("Saved");
+    });
+
+    exportChatBtn.addEventListener("click", () => {
+      if (history.length === 0) {
+        showToast("No chat to export");
+        return;
+      }
+      const lines = history.map((m) =>
+        `${m.role === "user" ? (prefs.userName || "You") : "Mohsin Ai Bot"}:\n${m.text}\n`
+      );
+      const blob = new Blob([lines.join("\n---\n\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "mohsin-ai-bot-chat.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Chat exported");
+    });
+
+    clearChatBtn.addEventListener("click", () => {
+      if (!clearConfirmArmed) {
+        clearConfirmArmed = true;
+        clearChatBtn.textContent = "Click again to confirm";
+        setTimeout(() => {
+          clearConfirmArmed = false;
+          clearChatBtn.textContent = "Clear History";
+        }, 3500);
+        return;
+      }
+      history = [];
+      saveHistory();
+      renderMessages();
+      clearConfirmArmed = false;
+      clearChatBtn.textContent = "Clear History";
+      showToast("History cleared");
+    });
+
+    resetSettingsBtn.addEventListener("click", () => {
+      prefs = { ...DEFAULT_PREFS };
+      savePrefs();
+      syncPrefsToForm();
+      showToast("Settings reset");
+    });
+
+    // Clean up old editable prompt key if present
+    localStorage.removeItem("mohsin_ai_bot_system_prompt_v1");
+
+    applyPrefs();
+    renderMessages();
+    loadConfig();
+  </script>
+</body>
+</html>
